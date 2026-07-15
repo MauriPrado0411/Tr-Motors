@@ -8,7 +8,7 @@ import Logo from '../shared/Logo';
 const navLinks = [
   { label: 'Servicios', href: '#servicios' },
   { label: 'Proceso', href: '#proceso' },
-  { label: 'Galería', href: '#galeria' },
+  { label: 'Instagram', href: '#instagram' },
   { label: 'Contacto', href: '#contacto' },
 ];
 

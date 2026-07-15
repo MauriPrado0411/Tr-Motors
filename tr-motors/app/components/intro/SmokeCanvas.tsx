@@ -58,19 +58,19 @@ export default function SmokeCanvas({ active, phase, carRef }: SmokeCanvasProps)
       const pos = getWheelPos();
       const baseX = pos.x;
       const baseY = pos.y;
-      const count = phaseRef.current === 'drift' ? 3 : 2;
+      const count = phaseRef.current === 'drift' ? 5 : 4;
 
       for (let i = 0; i < count; i++) {
         particlesRef.current.push({
-          x: baseX + (Math.random() - 0.5) * 60,
-          y: baseY + (Math.random() - 0.5) * 16,
-          vx: (Math.random() - 0.65) * 1.8,
-          vy: -(Math.random() * 1.6 + 0.5),
-          r: Math.random() * 22 + 14,
-          alpha: Math.random() * 0.3 + 0.12,
+          x: baseX + (Math.random() - 0.5) * 70,
+          y: baseY + (Math.random() - 0.5) * 18,
+          vx: (Math.random() - 0.7) * 2.4,
+          vy: -(Math.random() * 2.1 + 0.7),
+          r: Math.random() * 30 + 18,
+          alpha: Math.random() * 0.4 + 0.22,
           life: 1,
-          decay: Math.random() * 0.007 + 0.004,
-          grow: Math.random() * 0.35 + 0.2,
+          decay: Math.random() * 0.011 + 0.0065,
+          grow: Math.random() * 0.4 + 0.25,
         });
       }
     }
