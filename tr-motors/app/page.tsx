@@ -6,10 +6,12 @@ import Navbar from './components/layout/Navbar';
 import Hero from './components/sections/Hero';
 import Services from './components/sections/Services';
 import Process from './components/sections/Process';
-import Gallery from './components/sections/Gallery';
+import InstagramCarousel from './components/sections/InstagramCarousel';
 import Booking from './components/sections/Booking';
 import Contact from './components/sections/Contact';
+import Reviews from './components/sections/Reviews';
 import Footer from './components/layout/Footer';
+import FloatingWhatsApp from './components/shared/FloatingWhatsApp';
 import IntroAnimation from './components/intro';
 
 export default function Home() {
@@ -71,11 +73,13 @@ export default function Home() {
             <Hero />
             <Services />
             <Process />
-            <Gallery />
+            <InstagramCarousel />
             <Booking />
             <Contact />
+            <Reviews />
           </main>
           <Footer />
+          <FloatingWhatsApp />
         </motion.div>
       )}
     </>

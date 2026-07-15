@@ -22,7 +22,8 @@ export default function IntroAnimation({ onComplete }: IntroAnimationProps) {
   };
 
   async function runSequence() {
-    addTimer(() => setSmokeActive(true), 700);
+    addTimer(() => setSmokeActive(true), 60);
+    addTimer(() => setSmokeActive(false), 900);
 
     carControls.start({
       x: 0,
@@ -30,17 +31,28 @@ export default function IntroAnimation({ onComplete }: IntroAnimationProps) {
       scale: 1,
       rotate: 0,
       transition: {
-        duration: 2.0,
-        ease: [0.16, 1, 0.3, 1],
+        type: 'spring',
+        stiffness: 170,
+        damping: 22,
+        mass: 0.9,
       },
     });
 
     addTimer(() => {
-      setSmokeActive(false);
       setShowTitle(true);
-    }, 1500);
+      const isMobile = window.innerWidth < 768;
+      carControls.start({
+        x: isMobile ? '-7vw' : '16vw',
+        y: isMobile ? '-28%' : '-16%',
+        scale: isMobile ? 0.4 : 0.6,
+        transition: {
+          duration: 0.9,
+          ease: [0.22, 1, 0.36, 1],
+        },
+      });
+    }, 1200);
 
-    addTimer(() => onComplete?.(), 4000);
+    addTimer(() => onComplete?.(), 3500);
   }
 
   useEffect(() => {
@@ -76,6 +88,9 @@ export default function IntroAnimation({ onComplete }: IntroAnimationProps) {
           alt="BMW M2"
           className={styles.carImg}
           style={{ mixBlendMode: 'screen' }}
+          initial={{ filter: 'blur(20px)', opacity: 0.6 }}
+          animate={{ filter: 'blur(0px)', opacity: 1 }}
+          transition={{ duration: 0.85, ease: 'easeOut' }}
         />
       </motion.div>
 

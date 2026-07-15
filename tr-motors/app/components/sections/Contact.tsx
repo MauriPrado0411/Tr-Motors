@@ -138,7 +138,7 @@ export default function Contact() {
                       }}>
                         <Icon size={16} color="var(--red)" />
                       </div>
-                      <div>
+                      <div style={{ minWidth: 0, flex: 1 }}>
                         <div style={{
                           fontFamily: 'var(--font-mono)',
                           fontSize: '10px',
@@ -155,6 +155,8 @@ export default function Contact() {
                           letterSpacing: '0.03em',
                           color: '#F5F5F5',
                           marginBottom: '2px',
+                          overflowWrap: 'anywhere',
+                          wordBreak: 'break-word',
                         }}>{item.value}</div>
                         <div style={{
                           fontFamily: 'var(--font-body)',

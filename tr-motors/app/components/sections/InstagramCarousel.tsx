@@ -1,24 +1,116 @@
 'use client';
 
 import { motion, useInView } from 'framer-motion';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
-import { Autoplay, Navigation, Pagination } from 'swiper/modules';
+import type { Swiper as SwiperType } from 'swiper';
+import { Navigation, Pagination } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 
-const galleryItems = Array.from({ length: 23 }, (_, i) => ({
-  id: i + 1,
-  image: `/images/${i + 1}.jpeg`,
-}));
+declare global {
+  interface Window {
+    instgrm?: {
+      Embeds: { process: () => void };
+    };
+  }
+}
 
-export default function Gallery() {
+const igPosts = [
+  'https://www.instagram.com/p/DZfkAYAlBQ3/',
+  'https://www.instagram.com/p/DZfi9zWFW86/',
+  'https://www.instagram.com/p/DajQCvEFLac/',
+  'https://www.instagram.com/p/DaJkoFgFFdg/',
+  'https://www.instagram.com/p/DaJr-7qlA45/',
+  'https://www.instagram.com/p/DZwHsMPFaUY/',
+  'https://www.instagram.com/p/DZy00jKlbNs/',
+  'https://www.instagram.com/p/DZwD4nSFeOk/',
+  'https://www.instagram.com/p/DZfiEHpFSHP/',
+  'https://www.instagram.com/p/DZIu5gIlGgc/',
+  'https://www.instagram.com/p/DZIubBjFOej/',
+  'https://www.instagram.com/p/DZIuW7cFOOo/',
+  'https://www.instagram.com/p/DZGVp0WlKEs/',
+  'https://www.instagram.com/p/DZGVgdbFP3k/',
+  'https://www.instagram.com/p/DZGVWk9FNGC/',
+  'https://www.instagram.com/p/DZF0ReClR9I/',
+  'https://www.instagram.com/p/DZF0LqwFdLr/',
+  'https://www.instagram.com/p/DZFztz6lf-I/',
+  'https://www.instagram.com/p/DZDoyqoD9Zv/',
+  'https://www.instagram.com/p/DZDou24j1Ma/',
+  'https://www.instagram.com/p/DZDonDjjyg7/',
+  'https://www.instagram.com/p/DZDkqe-jymj/',
+  'https://www.instagram.com/p/DZDkQtGj9Bv/',
+  'https://www.instagram.com/p/DZDjlQaj337/',
+];
+
+function InstagramEmbed({ permalink }: { permalink: string }) {
+  return (
+    <blockquote
+      className="instagram-media"
+      data-instgrm-permalink={`${permalink}?utm_source=ig_embed&utm_campaign=loading`}
+      data-instgrm-version="14"
+      style={{
+        background: '#FFF',
+        border: 0,
+        borderRadius: '3px',
+        boxShadow: '0 0 1px 0 rgba(0,0,0,0.5), 0 1px 10px 0 rgba(0,0,0,0.15)',
+        margin: '1px',
+        maxWidth: '540px',
+        minWidth: '326px',
+        padding: 0,
+        width: '99.375%',
+      }}
+    >
+      <div style={{ padding: '16px' }}>
+        <a
+          href={`${permalink}?utm_source=ig_embed&utm_campaign=loading`}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{ color: '#888', textDecoration: 'none' }}
+        >
+          Ver esta publicación en Instagram
+        </a>
+      </div>
+    </blockquote>
+  );
+}
+
+export default function InstagramCarousel() {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: '-100px' });
+  const [loadedIndices, setLoadedIndices] = useState<Set<number>>(new Set([0, 1, igPosts.length - 1]));
+
+  useEffect(() => {
+    if (document.getElementById('instagram-embed-script')) {
+      window.instgrm?.Embeds.process();
+      return;
+    }
+    const script = document.createElement('script');
+    script.id = 'instagram-embed-script';
+    script.src = 'https://www.instagram.com/embed.js';
+    script.async = true;
+    document.body.appendChild(script);
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => window.instgrm?.Embeds.process(), 100);
+    return () => clearTimeout(timer);
+  }, [loadedIndices]);
+
+  const handleSlideChange = (swiper: SwiperType) => {
+    const idx = swiper.realIndex;
+    setLoadedIndices((prev) => {
+      const next = new Set(prev);
+      for (let d = -1; d <= 1; d++) {
+        next.add((idx + d + igPosts.length) % igPosts.length);
+      }
+      return next;
+    });
+  };
 
   return (
-    <section id="galeria" className="section-pad" style={{ background: 'var(--black)' }}>
+    <section id="instagram" className="section-pad" style={{ background: 'var(--black)' }}>
       <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '0 clamp(24px, 6vw, 120px)' }}>
         <div ref={ref} style={{ marginBottom: '60px' }}>
           <motion.div
@@ -33,7 +125,7 @@ export default function Gallery() {
               letterSpacing: '0.3em',
               color: 'var(--red)',
               textTransform: 'uppercase',
-            }}>04 / Galería</span>
+            }}>04 / Instagram</span>
           </motion.div>
 
           <motion.h2
@@ -65,44 +157,48 @@ export default function Gallery() {
           className="gallery-swiper"
         >
           <Swiper
-            modules={[Autoplay, Navigation, Pagination]}
+            modules={[Navigation, Pagination]}
             slidesPerView={1}
             navigation
             pagination={{ clickable: true }}
-            autoplay={{
-              delay: 4000,
-              pauseOnMouseEnter: true,
-              disableOnInteraction: false,
-            }}
-            loop={galleryItems.length > 1}
+            onSlideChange={handleSlideChange}
+            loop={igPosts.length > 1}
             speed={700}
             grabCursor
+            autoHeight
             style={{ width: '100%' }}
           >
-            {galleryItems.map((item) => (
-              <SwiperSlide key={item.id}>
+            {igPosts.map((permalink, i) => (
+              <SwiperSlide key={permalink}>
                 <div style={{
-                  position: 'relative',
-                  width: '100%',
-                  height: '520px',
-                  overflow: 'hidden',
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'flex-start',
+                  minHeight: '480px',
+                  padding: '8px 0',
                 }}>
-                  <img
-                    src={item.image}
-                    alt="Trabajo realizado por TR Motors"
-                    style={{
+                  {loadedIndices.has(i) ? (
+                    <InstagramEmbed permalink={permalink} />
+                  ) : (
+                    <div style={{
                       width: '100%',
-                      height: '100%',
-                      objectFit: 'cover',
-                      display: 'block',
-                    }}
-                  />
-
-                  <div style={{
-                    position: 'absolute',
-                    inset: 0,
-                    background: 'linear-gradient(0deg, rgba(0,0,0,0.7) 0%, transparent 40%, transparent 100%)',
-                  }} />
+                      maxWidth: '540px',
+                      minHeight: '480px',
+                      background: 'var(--black-card)',
+                      border: '1px solid #1e1e1e',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}>
+                      <span style={{
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: '11px',
+                        letterSpacing: '0.15em',
+                        color: '#444',
+                        textTransform: 'uppercase',
+                      }}>Cargando…</span>
+                    </div>
+                  )}
                 </div>
               </SwiperSlide>
             ))}
